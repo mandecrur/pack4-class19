@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercises Class 19 &mdash; Package 4</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap");
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#1a2744;--navy-mid:#243460;--gold:#c8922a;
+    --ink:#1c1c1e;--ink-2:#3a3a3c;--ink-3:#6e6e73;--rule:#d4d4d8;
+    --bg:#f7f6f2;--white:#fff;--green:#1a6640;--green-lt:#e6f4ec;
+    --red:#8b1a1a;--red-lt:#faeaea;
+  }
+  body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 4rem}
+
+  .exam-header{background:var(--navy);color:#fff;padding:1.75rem 2rem 1.5rem;position:relative}
+  .exam-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--gold)}
+  .hinner{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:start;gap:1.5rem}
+  .etag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .etitle{font-family:"Crimson Pro",Georgia,serif;font-size:clamp(1.3rem,3vw,1.8rem);font-weight:600;line-height:1.2;margin-bottom:.3rem}
+  .esub{font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:1rem}
+  .meta-row{display:flex;flex-wrap:wrap;gap:.5rem}
+  .mpill{font-size:.7rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:.2rem .65rem;color:rgba(255,255,255,.65)}
+  .hcode{text-align:right}
+  .code-box{border:2px solid rgba(255,255,255,.25);padding:.5rem .9rem;text-align:center}
+  .code-top{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.25rem}
+  .code-val{font-family:"Crimson Pro",serif;font-size:1.35rem;font-weight:600;color:var(--gold);letter-spacing:.04em}
+  .code-year{font-size:.65rem;color:rgba(255,255,255,.35);margin-top:.2rem}
+
+  .prog-wrap{max-width:820px;margin:1.2rem auto 0;padding:0 2rem}
+  .prog-top{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-3);margin-bottom:.3rem}
+  .prog-track{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease}
+
+  .dots{max-width:820px;margin:.9rem auto 0;padding:0 2rem;display:flex;gap:.4rem;flex-wrap:wrap}
+  .dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--rule);background:var(--white);font-size:.68rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+  .dot.active{border-color:var(--navy);background:var(--navy);color:#fff}
+  .dot.ok{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+  .dot.fail{border-color:var(--red);background:var(--red-lt);color:var(--red)}
+
+  .main{max-width:820px;margin:1.5rem auto 0;padding:0 2rem}
+  .qcard{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:none}
+  .qcard.active{display:block}
+
+  .situation{background:#f0f3fa;border-left:4px solid var(--navy);border-radius:0 6px 6px 0;padding:1rem 1.1rem;margin:1.2rem 1.5rem 0;font-size:.875rem;line-height:1.72;color:var(--ink-2)}
+  .situation-label{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:.55rem}
+  .situation p{margin-bottom:.5rem}
+  .situation p:last-child{margin-bottom:0}
+  .situation em{font-style:italic;color:var(--ink)}
+  .situation strong{font-weight:600;color:var(--ink)}
+
+  .qhead{padding:1.3rem 1.5rem .85rem}
+  .qnum{font-size:.72rem;font-weight:600;color:var(--ink-3);margin-bottom:.45rem;letter-spacing:.03em}
+  .qstem{font-family:"Crimson Pro",Georgia,serif;font-size:1.07rem;line-height:1.65;color:var(--ink)}
+  .qstem strong{font-weight:600}
+  .qstem em{font-style:italic}
+
+  .qbody{padding:.85rem 1.5rem 1.3rem}
+  .opt{display:flex;align-items:flex-start;gap:.7rem;padding:.65rem .85rem;border:1.5px solid var(--rule);border-radius:5px;margin-bottom:.45rem;cursor:pointer;transition:border-color .15s,background .15s;user-select:none;width:100%;text-align:left;background:var(--white);font-family:"Inter",sans-serif}
+  .opt:last-of-type{margin-bottom:0}
+  .opt:hover:not(.locked){border-color:#7b9de8;background:#f0f3fa}
+  .opt.sel{border-color:var(--navy);background:#edf0f9}
+  .opt.cor{border-color:var(--green);background:var(--green-lt)}
+  .opt.wrg{border-color:var(--red);background:var(--red-lt)}
+  .opt.locked{cursor:default}
+  .obadge{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);font-size:.7rem;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:.1rem;transition:all .15s}
+  .opt.sel .obadge{border-color:var(--navy);color:var(--navy)}
+  .opt.cor .obadge{border-color:var(--green);color:var(--green)}
+  .opt.wrg .obadge{border-color:var(--red);color:var(--red)}
+  .otext{font-size:.875rem;line-height:1.6;color:var(--ink-2);padding-top:.05rem}
+  .opt.cor .otext{color:var(--green);font-weight:500}
+  .opt.wrg .otext{color:var(--red)}
+
+  .acts{display:flex;align-items:center;gap:.7rem;margin-top:1rem;flex-wrap:wrap}
+  .bcheck{padding:.55rem 1.35rem;background:var(--navy);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s;font-family:"Inter",sans-serif}
+  .bcheck:disabled{opacity:.3;cursor:not-allowed}
+  .bcheck:hover:not(:disabled){background:var(--navy-mid)}
+  .bnext{padding:.55rem 1.35rem;background:var(--gold);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;display:none;font-family:"Inter",sans-serif;transition:background .15s}
+  .bnext:hover{background:#b07a20}
+  .rbadge{font-size:.74rem;font-weight:600;padding:.28rem .65rem;border-radius:3px;display:none}
+  .rbadge.ok{display:inline-block;background:var(--green-lt);color:var(--green)}
+  .rbadge.fail{display:inline-block;background:var(--red-lt);color:var(--red)}
+
+  .exp{display:none;margin-top:1rem;padding:.9rem 1rem .95rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:0 4px 4px 0}
+  .exp.vis{display:block}
+  .explbl{font-size:.67rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:.38rem}
+  .exptext{font-size:.855rem;line-height:1.7;color:var(--ink-2)}
+  .exptext strong{color:var(--ink);font-weight:600}
+  .exptext em{font-style:italic}
+
+  .final{display:none;background:var(--navy);color:#fff;border-radius:8px;padding:2.25rem 2rem;text-align:center;margin-top:1.5rem}
+  .final.vis{display:block}
+  .fscore{font-family:"Crimson Pro",serif;font-size:3.2rem;font-weight:600;color:var(--gold);line-height:1}
+  .flbl{font-size:.84rem;color:rgba(255,255,255,.5);margin:.3rem 0 1.2rem}
+  .fmsg{font-size:.82rem;color:rgba(255,255,255,.42);margin-bottom:1.5rem;max-width:400px;margin-left:auto;margin-right:auto}
+  .fgrid{display:flex;justify-content:center;gap:2rem;margin-bottom:1.5rem}
+  .fstat-n{font-size:1.8rem;font-weight:600}
+  .fstat-n.g{color:#6ee7a0}
+  .fstat-n.r{color:#f87171}
+  .fstat-l{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:.15rem}
+  .breset{padding:.6rem 1.5rem;background:transparent;color:#fff;font-size:.8rem;font-weight:500;border:1.5px solid rgba(255,255,255,.28);border-radius:4px;cursor:pointer;font-family:"Inter",sans-serif;transition:background .15s}
+  .breset:hover{background:rgba(255,255,255,.08)}
+
+  @media(max-width:540px){
+    .hinner{grid-template-columns:1fr}
+    .hcode{display:none}
+    .main,.prog-wrap,.dots{padding:0 1rem}
+    .qhead,.qbody{padding-left:1rem;padding-right:1rem}
+    .situation{margin-left:1rem;margin-right:1rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="hinner">
+    <div>
+      <p class="etag">EBR Secundaria &middot; &Aacute;rea: Ingl&eacute;s como Lengua Extranjera</p>
+      <h1 class="etitle">Exercises Class 19 &mdash; Package 4</h1>
+      <p class="esub">Predicting &middot; Skimming &middot; Scanning &middot; Ordering &middot; Categorizing &middot; Contextualizing &middot; Retrieving Information &middot; Reading for Detail</p>
+      <div class="meta-row">
+        <span class="mpill">11 questions</span>
+        <span class="mpill">Questions 28&ndash;38 of 38</span>
+        <span class="mpill">Read carefully before answering</span>
+        <span class="mpill">Grellet &middot; Field &middot; Nuttall &middot; Hedge &middot; Alderson &middot; Wallace</span>
+      </div>
+    </div>
+    <div class="hcode">
+      <div class="code-box">
+        <div class="code-top">Package</div>
+        <div class="code-val">4 / 4</div>
+        <div class="code-year">Clase 19</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="prog-wrap">
+  <div class="prog-top">
+    <span id="plbl">Question 1 of 11</span>
+    <span id="ppct">9%</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="pfill" style="width:9%"></div></div>
+</div>
+
+<div class="dots">
+  <div class="dot active" id="d1">28</div>
+  <div class="dot" id="d2">29</div>
+  <div class="dot" id="d3">30</div>
+  <div class="dot" id="d4">31</div>
+  <div class="dot" id="d5">32</div>
+  <div class="dot" id="d6">33</div>
+  <div class="dot" id="d7">34</div>
+  <div class="dot" id="d8">35</div>
+  <div class="dot" id="d9">36</div>
+  <div class="dot" id="d10">37</div>
+  <div class="dot" id="d11">38</div>
+</div>
+
+<main class="main">
+
+<!-- q1 -->
+<div class="qcard active" id="q1">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>Students read a one-page fact file about bullying prevention. Afterward, the teacher asks: <em>"What kind of behavior shows that someone is bullying others?"</em> and <em>"What can you do if you are bullied by someone?"</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 28</p>
+    <p class="qstem">Which reading sub-skill do these comprehension questions primarily target?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q1','A')"><span class="obadge">a</span><span class="otext">Contextualizing.</span></button>
+    <button class="opt" onclick="sel(this,'q1','B')"><span class="obadge">b</span><span class="otext">Skimming.</span></button>
+    <button class="opt" onclick="sel(this,'q1','C')"><span class="obadge">c</span><span class="otext">Scanning.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q1-btn" disabled onclick="chk('q1','C',1)">Check answer</button>
+      <span class="rbadge" id="q1-rb"></span>
+      <button class="bnext" id="q1-nx" onclick="goTo(2)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q1-exp">
+      <p class="explbl">Correct answer: c &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>C</strong> es la correcta. Las preguntas exigen que el estudiante rastree el texto visualmente para localizar comportamientos y acciones concretas mencionadas explícitamente, sin leer todo el texto en detalle, lo cual es exactamente Scanning; no es Contextualizing porque eso implica situar el texto en su entorno histórico o sociocultural, ni Skimming porque eso implica leer rápidamente para captar la idea general y no buscar datos específicos (Grellet, 1981).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q2 -->
+<div class="qcard" id="q2">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>A teacher writes only the title of a text on the board and asks students to guess what it will be about. She writes their ideas on the board. Then she gives students a few minutes to read the text quickly and decide whether their initial ideas were correct.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 29</p>
+    <p class="qstem">Which two reading sub-skills does this teaching sequence combine?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q2','A')"><span class="obadge">a</span><span class="otext">Scanning and Ordering.</span></button>
+    <button class="opt" onclick="sel(this,'q2','B')"><span class="obadge">b</span><span class="otext">Predicting and Skimming.</span></button>
+    <button class="opt" onclick="sel(this,'q2','C')"><span class="obadge">c</span><span class="otext">Categorizing and Contextualizing.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q2-btn" disabled onclick="chk('q2','B',2)">Check answer</button>
+      <span class="rbadge" id="q2-rb"></span>
+      <button class="bnext" id="q2-nx" onclick="goTo(3)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q2-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>B</strong> es la correcta. Escribir el título y pedir que los estudiantes anticipen el contenido activa la Predicción (Nuttall, 2005); leer después el texto de forma veloz para confirmar o descartar esas hipótesis iniciales es la aplicación práctica del Skimming, ya que exige una lectura general enfocada en la idea global y no en el detalle (Field, 2004).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q3 -->
+<div class="qcard" id="q3">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>Students read a short fable about a milkmaid who daydreams about what she will buy with the money from selling her milk. After reading, the teacher asks: <em>"What is the milkmaid's name?"</em>, <em>"What three things did she plan to buy?"</em>, and <em>"What happened when she tripped over a stone?"</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 30</p>
+    <p class="qstem">Which reading sub-skill do these three questions primarily target?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q3','A')"><span class="obadge">a</span><span class="otext">Inferring the character's feelings.</span></button>
+    <button class="opt" onclick="sel(this,'q3','B')"><span class="obadge">b</span><span class="otext">Retrieving Information.</span></button>
+    <button class="opt" onclick="sel(this,'q3','C')"><span class="obadge">c</span><span class="otext">Reflecting on the content.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q3-btn" disabled onclick="chk('q3','B',3)">Check answer</button>
+      <span class="rbadge" id="q3-rb"></span>
+      <button class="bnext" id="q3-nx" onclick="goTo(4)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q3-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>B</strong> es la correcta. Las tres preguntas piden datos que están explícitamente declarados en la fábula (el nombre del personaje, sus planes de compra, el incidente con la piedra), sin exigir ninguna interpretación más allá de lo literal, lo cual es la definición exacta de Retrieving Information (Alderson, 2000).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q4 -->
+<div class="qcard" id="q4">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>Before reading the fable "The Tortoise and the Hare," a teacher shows students a set of illustrations depicting a tortoise and a hare standing at a starting line. She asks: <em>"Look at these pictures. What do you think this story will be about?"</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 31</p>
+    <p class="qstem">Which reading sub-skill is the teacher targeting?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q4','A')"><span class="obadge">a</span><span class="otext">Scanning.</span></button>
+    <button class="opt" onclick="sel(this,'q4','B')"><span class="obadge">b</span><span class="otext">Skimming.</span></button>
+    <button class="opt" onclick="sel(this,'q4','C')"><span class="obadge">c</span><span class="otext">Predicting.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q4-btn" disabled onclick="chk('q4','C',4)">Check answer</button>
+      <span class="rbadge" id="q4-rb"></span>
+      <button class="bnext" id="q4-nx" onclick="goTo(5)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q4-exp">
+      <p class="explbl">Correct answer: c &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>C</strong> es la correcta. Usar pistas visuales y el conocimiento previo del estudiante para anticipar el contenido de un texto antes de haberlo leído es exactamente Predicting; no es Scanning porque esa habilidad exige localizar datos dentro de un texto ya leído, ni Skimming porque implica leer velozmente un texto que ya está en manos del estudiante (Nuttall, 2005).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q5 -->
+<div class="qcard" id="q5">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>A teacher gives students a short article and says: <em>"You have one minute. Read it quickly, then turn to your partner and tell them what the article is generally about."</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 32</p>
+    <p class="qstem">Which reading sub-skill is the teacher targeting?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q5','A')"><span class="obadge">a</span><span class="otext">Skimming.</span></button>
+    <button class="opt" onclick="sel(this,'q5','B')"><span class="obadge">b</span><span class="otext">Reading for Detail.</span></button>
+    <button class="opt" onclick="sel(this,'q5','C')"><span class="obadge">c</span><span class="otext">Guessing vocabulary from context.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q5-btn" disabled onclick="chk('q5','A',5)">Check answer</button>
+      <span class="rbadge" id="q5-rb"></span>
+      <button class="bnext" id="q5-nx" onclick="goTo(6)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q5-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>A</strong> es la correcta. Leer rápidamente un texto para luego compartir de qué trata en términos generales, sin detenerse a analizar cada oración, es la definición exacta de Skimming (Field, 2004); no es Reading for Detail porque esa habilidad exige comprender minuciosamente cada parte del texto.</p>
+    </div>
+  </div>
+</div>
+
+<!-- q6 -->
+<div class="qcard" id="q6">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>After students read a short story about a girl's birthday party, the teacher asks: <em>"When is Julia's birthday?"</em>, <em>"What does she plan to do to celebrate?"</em>, and <em>"What gift does she receive?"</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 33</p>
+    <p class="qstem">Which reading sub-skill do these questions primarily target?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q6','A')"><span class="obadge">a</span><span class="otext">Contextualizing.</span></button>
+    <button class="opt" onclick="sel(this,'q6','B')"><span class="obadge">b</span><span class="otext">Summarizing.</span></button>
+    <button class="opt" onclick="sel(this,'q6','C')"><span class="obadge">c</span><span class="otext">Scanning.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q6-btn" disabled onclick="chk('q6','C',6)">Check answer</button>
+      <span class="rbadge" id="q6-rb"></span>
+      <button class="bnext" id="q6-nx" onclick="goTo(7)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q6-exp">
+      <p class="explbl">Correct answer: c &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>C</strong> es la correcta. Las tres preguntas buscan datos puntuales y explícitos del texto (una fecha, un plan, un regalo), los cuales el estudiante debe localizar rastreando el texto, lo que es exactamente Scanning; no es Contextualizing porque eso implica situar el texto en su entorno histórico, ni Summarizing porque eso exige condensar las ideas principales de forma global (Grellet, 1981).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q7 -->
+<div class="qcard" id="q7">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>A teacher gives students a text describing five people and their favorite free-time activities. She then hands out a chart with the names of five activities and instructs: <em>"Read the text again and write each person's name next to the activity that suits them best, based on what the text says about their preferences."</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 34</p>
+    <p class="qstem">Which reading sub-skill is NOT reinforced by this activity?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q7','A')"><span class="obadge">a</span><span class="otext">Ordering.</span></button>
+    <button class="opt" onclick="sel(this,'q7','B')"><span class="obadge">b</span><span class="otext">Scanning.</span></button>
+    <button class="opt" onclick="sel(this,'q7','C')"><span class="obadge">c</span><span class="otext">Categorizing.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q7-btn" disabled onclick="chk('q7','A',7)">Check answer</button>
+      <span class="rbadge" id="q7-rb"></span>
+      <button class="bnext" id="q7-nx" onclick="goTo(8)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q7-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>A</strong> es la correcta. La actividad exige localizar la preferencia de cada persona en el texto (Scanning) y luego agruparla bajo la actividad correspondiente (Categorizing), pero en ningún momento se pide reorganizar eventos o párrafos en una secuencia lógica o cronológica, por lo que Ordering no interviene en esta tarea (Hedge, 2000).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q8 -->
+<div class="qcard" id="q8">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>Jenny tells her students to read all the text briefly while she writes the following subheadings on the board: <em>"Plot"</em>, <em>"Acting"</em>, <em>"Introduction"</em>, <em>"Special effects"</em>, and <em>"Overall opinion"</em>. When the students finish reading, the teacher tells them to choose one subheading for each paragraph. They have to write the subheadings in the empty boxes of the text.</p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 35</p>
+    <p class="qstem">Which of the following skills is the teacher mainly trying to reinforce?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q8','A')"><span class="obadge">a</span><span class="otext">Ordering.</span></button>
+    <button class="opt" onclick="sel(this,'q8','B')"><span class="obadge">b</span><span class="otext">Categorizing.</span></button>
+    <button class="opt" onclick="sel(this,'q8','C')"><span class="obadge">c</span><span class="otext">Contextualizing.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q8-btn" disabled onclick="chk('q8','B',8)">Check answer</button>
+      <span class="rbadge" id="q8-rb"></span>
+      <button class="bnext" id="q8-nx" onclick="goTo(9)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q8-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>B</strong> es la correcta. Asignar una etiqueta temática de una lista predefinida (Plot, Acting, Introduction, Special effects, Overall opinion) a cada párrafo del texto es exactamente Categorizing: agrupar la información leída bajo criterios o rótulos específicos. No es Ordering porque los párrafos ya están en su secuencia original y no se reorganizan en el tiempo; no es Contextualizing porque no se investiga el entorno histórico o sociocultural del texto (Alderson, 2000).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q9 -->
+<div class="qcard" id="q9">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>Students read a short travel blog entry. Afterward, the teacher asks: <em>"Where did the trip take place?"</em>, <em>"Who wrote the blog?"</em>, and <em>"What activities did they do?"</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 36</p>
+    <p class="qstem">Which reading sub-skill do these three questions primarily target?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q9','A')"><span class="obadge">a</span><span class="otext">Inferring the writer's personality.</span></button>
+    <button class="opt" onclick="sel(this,'q9','B')"><span class="obadge">b</span><span class="otext">Scanning.</span></button>
+    <button class="opt" onclick="sel(this,'q9','C')"><span class="obadge">c</span><span class="otext">Reflecting on the experience.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q9-btn" disabled onclick="chk('q9','B',9)">Check answer</button>
+      <span class="rbadge" id="q9-rb"></span>
+      <button class="bnext" id="q9-nx" onclick="goTo(10)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q9-exp">
+      <p class="explbl">Correct answer: b &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>B</strong> es la correcta. Las tres preguntas buscan datos concretos y explícitamente mencionados en el blog (un lugar, un nombre, una lista de actividades), que el estudiante debe localizar rastreando el texto, lo cual es exactamente Scanning; no exigen deducir rasgos no mencionados (Inferring) ni emitir una opinión personal (Reflecting) (Grellet, 1981).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q10 -->
+<div class="qcard" id="q10">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>After students read a short movie review, the teacher writes three questions on the board: <em>"1. Which animals are mentioned in the review?"</em>, <em>"2. What do you think the word ‘nest’ means in this context?"</em>, and <em>"3. Did the author like the movie? Why or why not?"</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 37</p>
+    <p class="qstem">Which of these three questions specifically targets Scanning?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q10','A')"><span class="obadge">a</span><span class="otext">Question 1.</span></button>
+    <button class="opt" onclick="sel(this,'q10','B')"><span class="obadge">b</span><span class="otext">Question 2.</span></button>
+    <button class="opt" onclick="sel(this,'q10','C')"><span class="obadge">c</span><span class="otext">Question 3.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q10-btn" disabled onclick="chk('q10','A',10)">Check answer</button>
+      <span class="rbadge" id="q10-rb"></span>
+      <button class="bnext" id="q10-nx" onclick="goTo(11)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q10-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>A</strong> es la correcta. Solo la pregunta 1 exige que el estudiante rastree el texto visualmente para localizar un dato explícito y concreto (los animales mencionados), lo cual es Scanning. La pregunta 2 corresponde a deducir el significado de una palabra por el contexto, y la pregunta 3 exige inferir la actitud del autor a partir de sus palabras, no localizar un dato puntual (Grellet, 1981).</p>
+    </div>
+  </div>
+</div>
+
+<!-- q11 -->
+<div class="qcard" id="q11">
+  <div class="situation">
+    <div class="situation-label">Reading task</div>
+    <p>A teacher plans three separate readings of the same text with her students. She explains: <em>"During the first reading, I just want you to get the general idea of the text. We will look at the verb tenses and underline new expressions in the readings that follow."</em></p>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 38</p>
+    <p class="qstem">Which reading sub-skill is the teacher prioritizing during this first reading?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q11','A')"><span class="obadge">a</span><span class="otext">Skimming.</span></button>
+    <button class="opt" onclick="sel(this,'q11','B')"><span class="obadge">b</span><span class="otext">Focusing on verb tenses.</span></button>
+    <button class="opt" onclick="sel(this,'q11','C')"><span class="obadge">c</span><span class="otext">Underlining new expressions.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q11-btn" disabled onclick="chk('q11','A',11)">Check answer</button>
+      <span class="rbadge" id="q11-rb"></span>
+      <button class="bnext" id="q11-nx" onclick="showFinal()">See results &rarr;</button>
+    </div>
+    <div class="exp" id="q11-exp">
+      <p class="explbl">Correct answer: a &mdash; Explanation</p>
+      <p class="exptext">La opción <strong>A</strong> es la correcta. En la primera lectura de un texto, el objetivo pedagógico siempre es lograr una comprensión global, es decir, captar la idea general, lo cual corresponde exactamente a Skimming; el análisis gramatical de los verbos y el subrayado minucioso de expresiones nuevas son tareas propias de lecturas posteriores, más detalladas (Field, 2004).</p>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="final" id="final">
+  <div class="fscore" id="fscore">&mdash; / 11</div>
+  <div class="flbl">Final result &middot; Exercises Class 19 &middot; Package 4 &middot; Questions 28&ndash;38</div>
+  <div class="fmsg" id="fmsg"></div>
+  <div class="fgrid">
+    <div><div class="fstat-n g" id="fok">0</div><div class="fstat-l">Correct</div></div>
+    <div><div class="fstat-n r" id="ferr">0</div><div class="fstat-l">Incorrect</div></div>
+  </div>
+  <button class="breset" onclick="resetAll()">Try again</button>
+</div>
+
+</main>
+
+<script>
+const N=11;
+const ans={};
+const cor={q1:"C",q2:"B",q3:"B",q4:"C",q5:"A",q6:"C",q7:"A",q8:"B",q9:"B",q10:"A",q11:"A"};
+
+function sel(el,qid,letter){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  ans[qid]=letter;
+  document.getElementById(qid+"-btn").disabled=false;
+}
+
+function chk(qid,correct,n){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.classList.add("locked");
+  const ch=ans[qid];
+  const isOk=ch===correct;
+  c.querySelectorAll(".opt").forEach(o=>{
+    o.classList.add("locked");
+    const l=o.querySelector(".obadge").textContent.trim().toUpperCase();
+    if(l===correct) o.classList.add("cor");
+    else if(l===ch&&!isOk) o.classList.add("wrg");
+  });
+  const rb=document.getElementById(qid+"-rb");
+  document.getElementById(qid+"-btn").style.display="none";
+  rb.textContent=isOk?"\u2713 Correct":"\u2717 Incorrect";
+  rb.className="rbadge "+(isOk?"ok":"fail");
+  document.getElementById(qid+"-exp").classList.add("vis");
+  document.getElementById(qid+"-nx").style.display="inline-block";
+  document.getElementById("d"+n).className="dot "+(isOk?"ok":"fail");
+}
+
+function goTo(n){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("q"+n).classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{
+    if(!d.classList.contains("ok")&&!d.classList.contains("fail"))
+      d.className="dot"+(i===n-1?" active":"");
+  });
+  const pct=Math.round(n/N*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plbl").textContent="Question "+n+" of "+N;
+  document.getElementById("ppct").textContent=pct+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showFinal(){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("pfill").style.width="100%";
+  document.getElementById("plbl").textContent="Completed";
+  document.getElementById("ppct").textContent="100%";
+  let s=0;
+  Object.keys(cor).forEach(k=>{if(ans[k]===cor[k])s++;});
+  const e=N-s,pct=Math.round(s/N*100);
+  document.getElementById("fscore").textContent=s+" / "+N;
+  document.getElementById("fok").textContent=s;
+  document.getElementById("ferr").textContent=e;
+  const msgs=["Necesitas repasar las 8 sub-habilidades de lectura antes del examen.","Buen intento. Refuerza los conceptos donde te equivocaste.","Muy buen resultado. Repasa las preguntas que fallaste.","¡Puntaje perfecto! Has dominado estas preguntas."];
+  document.getElementById("fmsg").textContent=msgs[pct===100?3:pct>=80?2:pct>=60?1:0];
+  document.getElementById("final").classList.add("vis");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  Object.keys(ans).forEach(k=>delete ans[k]);
+  for(let i=1;i<=N;i++){
+    const c=document.getElementById("q"+i);
+    c.classList.remove("locked","active");
+    c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel","cor","wrg","locked"));
+    const btn=c.querySelector(".bcheck");btn.disabled=true;btn.style.display="";
+    const rb=c.querySelector(".rbadge");rb.className="rbadge";rb.textContent="";
+    c.querySelector(".exp").classList.remove("vis");
+    c.querySelector(".bnext").style.display="none";
+  }
+  document.getElementById("q1").classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===0?" active":"");});
+  document.getElementById("final").classList.remove("vis");
+  const pct0=Math.round(1/N*100);
+  document.getElementById("pfill").style.width=pct0+"%";
+  document.getElementById("plbl").textContent="Question 1 of "+N;
+  document.getElementById("ppct").textContent=pct0+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
